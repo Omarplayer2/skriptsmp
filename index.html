@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SkriptedSMP</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:'Cairo',sans-serif;background:#111113;color:#f4f4f5;overflow-x:hidden}
+.font-pixel{font-family:'Press Start 2P',monospace;direction:ltr;unicode-bidi:isolate}
+.dir-ltr{direction:ltr;unicode-bidi:isolate}
+.mc-checker-bg{background-color:#111113;background-image:linear-gradient(45deg,#161619 25%,transparent 25%),linear-gradient(-45deg,#161619 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#161619 75%),linear-gradient(-45deg,transparent 75%,#161619 75%);background-size:36px 36px;background-position:0 0,0 18px,18px -18px,-18px 0}
+.mc-btn{background:linear-gradient(180deg,#52525b,#3f3f46);border-top:2px solid #71717a;border-left:2px solid #71717a;border-right:2px solid #27272a;border-bottom:4px solid #18181b;color:#fff;transition:.15s;cursor:pointer}
+.mc-btn:hover{filter:brightness(1.12);transform:translateY(-1px)}.mc-btn:active{transform:translateY(2px);border-bottom-width:2px}
+.mc-btn-disabled{background:#27272a;border:1px solid #3f3f46;color:#71717a;cursor:default}
+.rank-card{background:#171719;border:1px solid rgba(255,255,255,.08);transition:.28s cubic-bezier(.22,1,.36,1)}
+.rank-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.18);box-shadow:0 20px 40px -15px rgba(0,0,0,.65)}
+.hero-rank-btn{background:#27272a;border:2px solid #3f3f46;transition:.2s}
+.hero-rank-btn.active{background:#3f3f46;border-color:#fff;box-shadow:0 0 16px rgba(255,255,255,.18)}
+.pixel-watermark{font-family:'Press Start 2P',monospace;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.08);user-select:none;pointer-events:none}
+.faq-answer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}.faq-item.open .faq-answer{grid-template-rows:1fr}
+.faq-answer-inner{overflow:hidden}.faq-icon{transition:transform .25s}.faq-item.open .faq-icon{transform:rotate(45deg)}
+.unlock-node{transition:.25s}.unlock-node.active{border-color:#fff;box-shadow:0 0 20px rgba(255,255,255,.2);transform:scale(1.06)}
+@keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.5}}.live-dot{animation:pulseDot 2s infinite}
+</style>
+</head>
+<body class="mc-checker-bg text-zinc-100 antialiased">
+
+<header class="sticky top-0 z-50 w-full bg-[#111113]/95 backdrop-blur-md border-b border-white/10">
+  <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-6">
+      <a href="#hero" class="flex items-center gap-2 shrink-0">
+        <div class="w-8 h-8 rounded bg-red-600 flex items-center justify-center font-pixel text-[11px] text-white">SS</div>
+        <span class="font-pixel text-xs sm:text-sm text-white">SKRIPTED</span>
+        <span class="bg-red-600 text-white font-pixel text-[10px] px-1.5 py-0.5 rounded-sm">SMP</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-2 text-sm font-bold">
+        <a href="#hero" class="px-3 py-2 text-white border-b-2 border-red-600" data-i18n="nav_home">الرئيسية</a>
+        <a href="#ranks" class="px-3 py-2 text-zinc-400 hover:text-white" data-i18n="nav_ranks">متجر الرتب</a>
+        <a href="#account" class="px-3 py-2 text-zinc-400 hover:text-white" data-i18n="nav_account">حسابك</a>
+      </nav>
+    </div>
+    <div class="flex items-center gap-2 flex-wrap justify-end">
+      <button id="btn-topup" class="px-3 py-1.5 rounded-lg bg-[#1c1c20] border border-white/10 text-xs font-bold flex items-center gap-1.5">
+        <span data-i18n="topup_btn">اشحن رصيد</span> <span id="nav-balance" class="font-extrabold dir-ltr">$0.00</span>
+      </button>
+      <button id="btn-discord-nav" class="px-3 py-1.5 rounded-lg bg-[#1c1c20] border border-white/10 text-xs font-bold" data-i18n="discord_login">ادخل بالديسكورد</button>
+      <button id="btn-link-mc" class="hidden sm:flex px-3 py-1.5 rounded-lg bg-[#1c1c20] border border-white/10 text-xs font-bold gap-1.5">
+        <span class="text-emerald-400 font-pixel text-[10px]">MC</span><span id="nav-mc-label" data-i18n="link_mc">اربط Minecraft</span>
+      </button>
+      <button id="btn-lang-toggle" class="flex bg-[#1c1c20] border border-white/10 rounded-full p-0.5 text-xs font-bold">
+        <span id="lang-ar" class="px-2.5 py-1 rounded-full bg-red-600 text-white">ع</span>
+        <span id="lang-en" class="px-2.5 py-1 rounded-full text-zinc-400">EN</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section id="hero" class="relative w-full overflow-hidden border-b border-white/10">
+  <div class="absolute inset-0 z-0 bg-gradient-to-b from-[#172033] via-[#121622] to-[#111113]">
+    <img src="bg-village.jpg" onerror="this.style.display='none'" alt="SkriptedSMP" class="w-full h-full object-cover brightness-75"/>
+    <div class="absolute inset-0 bg-gradient-to-t from-[#111113] via-[#111113]/55 to-[#111113]/40"></div>
+  </div>
+  <div class="relative z-10 max-w-7xl mx-auto px-4 pt-10 pb-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-5 flex flex-col items-start space-y-5">
+        <div class="space-y-3">
+          <h1 class="font-pixel text-3xl sm:text-4xl text-white drop-shadow-[0_4px_0_rgba(0,0,0,.85)]">Skripted</h1>
+          <div class="inline-block bg-red-600 px-5 py-3 rounded-sm shadow-[0_6px_0_#7f1d1d]"><span class="font-pixel text-2xl sm:text-3xl text-white">SMP</span></div>
+        </div>
+        <p class="text-lg font-bold text-zinc-200" data-i18n="hero_subtitle">الكل ضد الكل</p>
+        <a href="#ranks" class="mc-btn px-7 py-3 text-base font-extrabold rounded-sm" data-i18n="hero_cta">شوف الرتب</a>
+      </div>
+      <div class="lg:col-span-7 flex flex-col items-center">
+        <div class="w-full max-w-xl bg-[#09090b]/95 border border-white/15 rounded-md shadow-2xl overflow-hidden">
+          <div class="pt-4 pb-1 flex justify-center">
+            <div id="hero-nametag" dir="ltr" class="px-3 py-1 bg-black/75 border border-white/10 rounded text-xs sm:text-sm font-bold flex items-center gap-1.5">
+              <span id="hero-tag-rank" class="text-zinc-300">[PLAYER]</span><span id="hero-tag-name" class="text-white">Z3TAR_De</span>
+            </div>
+          </div>
+          <div id="skin-canvas-wrap" class="w-full h-[270px] sm:h-[310px] relative cursor-grab active:cursor-grabbing">
+            <canvas id="mc-skin-canvas" class="w-full h-full block"></canvas>
+            <div class="absolute bottom-2 right-3 text-[11px] text-zinc-500 pointer-events-none" data-i18n="drag_rotate">اسحب للدوران</div>
+          </div>
+        </div>
+        <div class="mt-3.5 flex flex-wrap justify-center gap-2">
+          <button onclick="selectHeroRank('HC+')" data-hero-rank="HC+" dir="ltr" class="hero-rank-btn px-3 py-1.5 rounded-sm text-xs font-pixel flex items-center gap-2">HC+ <span class="w-2.5 h-2.5 bg-red-500"></span></button>
+          <button onclick="selectHeroRank('HC')" data-hero-rank="HC" dir="ltr" class="hero-rank-btn px-3 py-1.5 rounded-sm text-xs font-pixel flex items-center gap-2">HC <span class="w-2.5 h-2.5 bg-amber-400"></span></button>
+          <button onclick="selectHeroRank('VIP+')" data-hero-rank="VIP+" dir="ltr" class="hero-rank-btn px-3 py-1.5 rounded-sm text-xs font-pixel flex items-center gap-2">VIP+ <span class="w-2.5 h-2.5 bg-teal-400"></span></button>
+          <button onclick="selectHeroRank('VIP')" data-hero-rank="VIP" dir="ltr" class="hero-rank-btn px-3 py-1.5 rounded-sm text-xs font-pixel flex items-center gap-2">VIP <span class="w-2.5 h-2.5 bg-green-500"></span></button>
+          <button onclick="selectHeroRank('PLAYER')" data-hero-rank="PLAYER" dir="ltr" class="hero-rank-btn active px-3 py-1.5 rounded-sm text-xs font-pixel flex items-center gap-2">PLAYER <span class="w-2.5 h-2.5 bg-zinc-400"></span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-[#141416]/90 border border-white/10 rounded-md p-4">
+        <div class="flex justify-between mb-3 pb-2 border-b border-white/10 text-xs font-extrabold">
+          <span class="flex items-center gap-2"><span class="w-2 h-2 bg-red-500 live-dot"></span><span data-i18n="widget_discord">ديسكورد</span></span>
+          <span class="text-zinc-500">discord.gg/skriptedsmp</span>
+        </div>
+        <div class="space-y-2.5 text-xs">
+          <div class="flex items-center gap-3"><div class="w-8 h-8 rounded bg-amber-500/20 border border-amber-400/50 flex items-center justify-center font-pixel text-[10px] text-amber-400">Z</div><div><div class="font-bold">Z3TAR_De</div><div class="text-green-400">● VIP</div></div></div>
+          <div class="flex items-center gap-3"><div class="w-8 h-8 rounded bg-red-500/20 border border-red-500/50 flex items-center justify-center font-pixel text-[10px] text-red-400">A</div><div><div class="font-bold">anes</div><div class="text-zinc-400">● PLAYER</div></div></div>
+        </div>
+      </div>
+      <div class="bg-[#141416]/90 border border-white/10 rounded-md p-4">
+        <div class="flex justify-between mb-3 pb-2 border-b border-white/10 text-xs font-extrabold">
+          <span class="flex items-center gap-2"><span class="w-2 h-2 bg-red-500 live-dot"></span><span data-i18n="widget_players">قائمة اللاعبين</span></span>
+          <span class="text-emerald-400">24 / 100</span>
+        </div>
+        <div class="space-y-1.5 text-xs dir-ltr text-left">
+          <div class="flex justify-between bg-black/35 px-2.5 py-1.5 rounded"><span><b class="text-green-400">[VIP]</b> Z3TAR_De</span><span class="text-green-500">▂▄▆█</span></div>
+          <div class="flex justify-between bg-black/35 px-2.5 py-1.5 rounded"><span><b class="text-zinc-400">[PLAYER]</b> Mansoor77</span><span class="text-green-500">▂▄▆</span></div>
+          <div class="flex justify-between bg-black/35 px-2.5 py-1.5 rounded"><span><b class="text-zinc-400">[PLAYER]</b> UriDays</span><span class="text-green-500">▂▄▆█</span></div>
+          <div class="flex justify-between bg-black/35 px-2.5 py-1.5 rounded"><span><b class="text-zinc-400">[PLAYER]</b> 51 Yamano</span><span class="text-green-500">▂▄▆█</span></div>
+        </div>
+      </div>
+      <div class="bg-[#141416]/90 border border-white/10 rounded-md p-4">
+        <div class="flex justify-between mb-3 pb-2 border-b border-white/10 text-xs font-extrabold">
+          <span class="flex items-center gap-2"><span class="w-2 h-2 bg-red-500 live-dot"></span><span data-i18n="widget_chat">الشات</span></span>
+          <span class="text-zinc-500">SkriptedSMP</span>
+        </div>
+        <div class="space-y-2 text-xs font-mono dir-ltr text-left">
+          <div class="bg-black/40 px-2.5 py-1.5 rounded"><span class="text-zinc-400">[PLAYER]</span> UriDays: gg</div>
+          <div class="bg-black/40 px-2.5 py-1.5 rounded"><span class="text-green-400">[VIP]</span> Z3TAR_De: gg</div>
+          <div class="bg-black/40 px-2.5 py-1.5 rounded"><span class="text-zinc-400">[PLAYER]</span> Mansoor77: nice hit</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ranks" class="max-w-7xl mx-auto px-4 py-16">
+  <h2 class="text-3xl font-black text-white inline-block pb-3 border-b-4 border-red-600 mb-10" data-i18n="ranks_title">الرتب</h2>
+  <div id="rank-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+</section>
+
+<section id="how-it-works" class="max-w-7xl mx-auto px-4 py-16 border-t border-white/5">
+  <h2 class="text-3xl font-black text-white inline-block pb-3 border-b-4 border-red-600 mb-10" data-i18n="how_title">إزاي بتستلم رتبتك</h2>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="bg-[#161618] border border-white/10 rounded-md p-6 flex flex-col justify-between">
+      <div><div class="font-pixel text-xl text-red-500 mb-4">1</div><h3 class="text-xl font-extrabold mb-2" data-i18n="step1_title">سجل بالديسكورد</h3><p class="text-sm text-zinc-400 mb-6" data-i18n="step1_desc">ضغطة واحدة ومن غير باسورد تفتكره.</p></div>
+      <div onclick="openModal('discord')" class="bg-[#0d0d0f] border border-white/10 rounded p-3.5 cursor-pointer text-xs"><div class="font-bold" id="step1-user">u4x9</div><div class="text-emerald-400 font-bold" id="step1-state" data-i18n="step1_ready">اضغط لتسجيل الدخول</div></div>
+    </div>
+    <div class="bg-[#161618] border border-white/10 rounded-md p-6 flex flex-col justify-between">
+      <div><div class="font-pixel text-xl text-red-500 mb-4">2</div><h3 class="text-xl font-extrabold mb-2" data-i18n="step2_title">اربط ماينكرافت</h3><p class="text-sm text-zinc-400 mb-6" data-i18n="step2_desc">في شات اللعبة اكتب /link وبعدها الكود اللي ظاهر في الموقع.</p></div>
+      <div onclick="openModal('minecraft')" class="bg-[#0d0d0f] border border-white/10 rounded p-3.5 font-mono text-sm text-amber-400 dir-ltr cursor-pointer">&gt; /link SKR-4829</div>
+    </div>
+    <div class="bg-[#161618] border border-white/10 rounded-md p-6 flex flex-col justify-between">
+      <div><div class="font-pixel text-xl text-red-500 mb-4">3</div><h3 class="text-xl font-extrabold mb-2" data-i18n="step3_title">ادفع واستلم</h3><p class="text-sm text-zinc-400 mb-6" data-i18n="step3_desc">الرتبة بتوصلك جوه اللعبة أول ما الدفع يتأكد.</p></div>
+      <div class="bg-[#0d0d0f] border border-white/10 rounded p-3.5 space-y-2"><div class="text-xs font-bold text-emerald-400" data-i18n="step3_status">● وصلت الرتبة: VIP</div><div class="w-full h-1.5 bg-zinc-800 rounded-full"><div class="h-full bg-emerald-500 w-full rounded-full"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="unlocks" class="max-w-7xl mx-auto px-4 py-16 border-t border-white/5">
+  <h2 class="text-3xl font-black text-white inline-block pb-3 border-b-4 border-red-600 mb-10" data-i18n="unlocks_title">اللي بتفتحه</h2>
+  <div class="relative flex items-center justify-between max-w-4xl mx-auto mb-10 px-2">
+    <div class="absolute top-6 left-10 right-10 h-0.5 bg-zinc-700"></div>
+    <div id="unlock-progress-line" class="absolute top-6 right-10 h-0.5 bg-red-600 transition-all duration-300" style="width:0%"></div>
+    <button onclick="selectUnlockRank('PLAYER')" data-unlock-btn="PLAYER" class="relative z-10 flex flex-col items-center gap-2"><div class="unlock-node active w-12 h-12 rounded bg-[#18181b] border-2 border-zinc-600 flex items-center justify-center">⚔</div><span class="font-pixel text-[10px]">PLAYER</span></button>
+    <button onclick="selectUnlockRank('VIP')" data-unlock-btn="VIP" class="relative z-10 flex flex-col items-center gap-2"><div class="unlock-node w-12 h-12 rounded bg-[#18181b] border-2 border-zinc-700 flex items-center justify-center text-green-400">♛</div><span class="font-pixel text-[10px] text-zinc-400">VIP</span></button>
+    <button onclick="selectUnlockRank('VIP+')" data-unlock-btn="VIP+" class="relative z-10 flex flex-col items-center gap-2"><div class="unlock-node w-12 h-12 rounded bg-[#18181b] border-2 border-zinc-700 flex items-center justify-center text-teal-400">◈</div><span class="font-pixel text-[10px] text-zinc-400">VIP+</span></button>
+    <button onclick="selectUnlockRank('HC')" data-unlock-btn="HC" class="relative z-10 flex flex-col items-center gap-2"><div class="unlock-node w-12 h-12 rounded bg-[#18181b] border-2 border-zinc-700 flex items-center justify-center text-amber-400">🛡</div><span class="font-pixel text-[10px] text-zinc-400">HC</span></button>
+    <button onclick="selectUnlockRank('HC+')" data-unlock-btn="HC+" class="relative z-10 flex flex-col items-center gap-2"><div class="unlock-node w-12 h-12 rounded bg-[#18181b] border-2 border-zinc-700 flex items-center justify-center text-red-500">★</div><span class="font-pixel text-[10px] text-zinc-400">HC+</span></button>
+  </div>
+  <div class="bg-[#161618] border border-white/10 rounded-md p-6 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+    <div class="space-y-3">
+      <div class="text-xs font-bold text-zinc-400" data-i18n="unlock_gives">● اللي بتديهولك الرتبة</div>
+      <div id="unlock-badge" class="font-pixel text-2xl text-zinc-200">PLAYER</div>
+      <h3 id="unlock-headline" class="text-2xl font-black">الأرينا</h3>
+      <p id="unlock-desc" class="text-sm text-zinc-400"></p>
+      <ul id="unlock-perks-list" class="space-y-1.5 text-sm"></ul>
+    </div>
+    <div class="bg-[#111113] border border-white/10 rounded-md p-5 space-y-4">
+      <div class="text-xs font-bold text-zinc-400" data-i18n="unlock_chat_look">● شكلك في الشات</div>
+      <div id="unlock-chat-preview" class="space-y-2 font-mono text-xs dir-ltr text-left"></div>
+      <div class="flex justify-end"><a href="#ranks" class="mc-btn px-5 py-2 text-xs font-bold rounded-sm" data-i18n="hero_cta">شوف الرتب</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="compare" class="max-w-7xl mx-auto px-4 py-16 border-t border-white/5">
+  <h2 class="text-3xl font-black text-white inline-block pb-3 border-b-4 border-red-600 mb-10" data-i18n="compare_title">قارن بين الرتب</h2>
+  <div class="overflow-x-auto rounded-md border border-white/10 bg-[#161618]">
+    <table class="w-full text-center border-collapse min-w-[680px] text-xs sm:text-sm">
+      <thead><tr class="bg-[#1e1e22] border-b border-white/10"><th class="py-4 px-4 text-start" data-i18n="col_feature">الميزة</th><th class="py-4 px-3 font-pixel text-[11px]">PLAYER<div class="font-sans text-zinc-400 mt-1" data-i18n="free">مجاني</div></th><th class="py-4 px-3 font-pixel text-[11px] text-green-400">VIP<div class="font-sans text-zinc-300 mt-1">$8</div></th><th class="py-4 px-3 font-pixel text-[11px] text-teal-400">VIP+<div class="font-sans text-zinc-300 mt-1">$10</div></th><th class="py-4 px-3 font-pixel text-[11px] text-amber-400">HC<div class="font-sans text-zinc-300 mt-1">$25</div></th><th class="py-4 px-3 font-pixel text-[11px] text-red-500">HC+<div class="font-sans text-zinc-300 mt-1">$35</div></th></tr></thead>
+      <tbody id="compare-tbody" class="divide-y divide-white/5"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="faq" class="max-w-7xl mx-auto px-4 py-16 border-t border-white/5">
+  <h2 class="text-3xl font-black text-white inline-block pb-3 border-b-4 border-red-600 mb-10" data-i18n="faq_title">أسئلة قبل ما تدفع</h2>
+  <div id="faq-list" class="max-w-3xl space-y-3"></div>
+</section>
+
+<section id="account" class="max-w-7xl mx-auto px-4 py-16 border-t border-white/5">
+  <h2 class="text-3xl font-black text-white inline-block pb-3 border-b-4 border-red-600 mb-10" data-i18n="account_title">حسابك</h2>
+  <div id="account-card" class="max-w-3xl bg-[#161618] border border-white/10 rounded-md p-8 text-center space-y-5"></div>
+</section>
+
+<section class="relative w-full py-16 overflow-hidden border-t border-white/5 bg-[#101012]">
+  <div class="pixel-watermark text-4xl sm:text-6xl whitespace-nowrap text-center opacity-70">PLAYER VIP VIP+ HC HC+</div>
+  <div class="max-w-7xl mx-auto px-4 -mt-8 relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <h2 class="text-2xl sm:text-3xl font-black" data-i18n="cta_pick">اختار رتبتك.</h2>
+    <a href="#ranks" class="mc-btn px-8 py-3 rounded-sm font-extrabold text-sm" data-i18n="cta_start">ابدأ</a>
+  </div>
+</section>
+
+<footer class="bg-[#0b0b0c] border-t border-white/10 py-6 text-xs text-zinc-500">
+  <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-2"><span class="bg-red-600 text-white font-pixel text-[8px] px-1.5 py-1 rounded">SS</span><span class="font-pixel text-[10px] text-white">SKRIPTED</span><span class="bg-red-600 text-white font-pixel text-[9px] px-1.5 py-0.5 rounded-sm">SMP</span></div>
+    <div class="flex gap-5 font-bold text-zinc-400"><a href="#hero" data-i18n="nav_home">الرئيسية</a><a href="#ranks" data-i18n="nav_ranks">متجر الرتب</a><a href="#account" data-i18n="nav_account">حسابك</a></div>
+    <div data-i18n="footer_mojang">مالوش علاقة بـ Mojang ولا Microsoft.</div>
+  </div>
+</footer>
+
+<div id="app-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+  <div class="bg-[#18181b] border border-white/15 rounded-lg max-w-md w-full p-6 space-y-4">
+    <div class="flex justify-between border-b border-white/10 pb-3"><h3 id="modal-title" class="text-lg font-extrabold"></h3><button onclick="closeModal()" class="text-zinc-400 text-xl">&times;</button></div>
+    <div id="modal-body" class="text-sm text-zinc-300 space-y-4"></div>
+  </div>
+</div>
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-md bg-[#202024] border border-white/15 text-sm font-bold"></div>
+
+<script>
+const state={lang:'ar',balance:0,discordUser:null,mcUser:'Z3TAR_De',mcLinked:false,currentRank:'PLAYER',unlockRank:'PLAYER',linkCode:'SKR-4829'};
+const RANKS=[
+  {id:'PLAYER',level:1,price:0,color:'#a1a1aa',tc:'text-zinc-300',ba:'border-zinc-700',sa:'الرتبة الأساسية',se:'Base Rank',chat:{u:'Zenzol1',m:'duel me'},pa:['الأوامر الأساسية','دخول السيرفر والشات'],pe:['Basic commands','Server & chat'],w:'Diamond Sword',tok:null,tot:2},
+  {id:'VIP',level:2,price:8,color:'#22c55e',tc:'text-green-400',ba:'border-emerald-500/40',sa:'ابدأ بالمزيد',se:'Start with more',chat:{u:'UriDays',m:'gg'},pa:['كل مميزات PLAYER','اسم ملون','هومات إضافية','دخول منطقة VIP'],pe:['All PLAYER perks','Colored name','Extra homes','VIP area'],w:'Diamond Sword',tok:15,tot:5},
+  {id:'VIP+',level:3,price:10,color:'#2dd4bf',tc:'text-teal-400',ba:'border-teal-500/40',sa:'خطوة أبعد',se:'One step further',chat:{u:'Mansoor77',m:'nice hit'},pa:['كل مميزات VIP','بريفكس مخصص','أولوية في الدخول'],pe:['All VIP perks','Custom prefix','Join priority'],w:'Diamond Sword',tok:25,tot:7},
+  {id:'HC',level:4,price:25,color:'#fbbf24',tc:'text-amber-400',ba:'border-amber-500/40',sa:'للمحترفين',se:'For pros',chat:{u:'Roleix1_',m:'last one standing'},pa:['كل مميزات VIP+','لقب مخصص'],pe:['All VIP+ perks','Custom title'],w:'Netherite Sword',tok:35,tot:10},
+  {id:'HC+',level:5,price:35,color:'#ef4444',tc:'text-red-500',ba:'border-red-500/40',sa:'أعلى رتبة',se:'Highest rank',chat:{u:'51 Yamano',m:'ez'},pa:['كل مميزات HC','هومات أكتر','أولوية قصوى في الدخول'],pe:['All HC perks','More homes','Top priority'],w:'Combo Sword',tok:64,tot:10}
+];
+const UNLOCKS={
+  PLAYER:{ha:'الأرينا',he:'Arena',da:'بتدخل سيرفر SkriptedSMP، تدخل الأرينا وتلعب مع الكل.',de:'Join SkriptedSMP arena and play.',pa:['الأرينا','الأوامر الأساسية'],pe:['Arena','Basic commands'],c:[['PLAYER','#a1a1aa','Alex','ready?'],['PLAYER','#a1a1aa','u4x9','gg']]},
+  VIP:{ha:'اسم ملون',he:'Colored Name',da:'اسمك بيبان بلون مميز في الشات وفي قائمة اللاعبين.',de:'Colored name in chat & tab.',pa:['اسم ملون','هومات إضافية','دخول منطقة VIP'],pe:['Colored name','Extra homes','VIP area'],c:[['PLAYER','#a1a1aa','Alex','ready?'],['VIP','#22c55e','u4x9','gg']]},
+  'VIP+':{ha:'بريفكس',he:'Prefix',da:'رتبتك قدام اسمك فالكل يعرف مين بيقاتل.',de:'Rank prefix before your name.',pa:['بريفكس مخصص','أولوية في الدخول'],pe:['Custom prefix','Join priority'],c:[['PLAYER','#a1a1aa','Alex','ready?'],['VIP+','#2dd4bf','u4x9','gg']]},
+  HC:{ha:'لقب مخصص',he:'Custom Title',da:'لقب خاص بيك وسلاح Netherite Sword.',de:'Custom title & Netherite Sword.',pa:['لقب مخصص','Netherite Sword','35 Kill Tokens'],pe:['Custom title','Netherite Sword','35 Kill Tokens'],c:[['PLAYER','#a1a1aa','Alex','ready?'],['HC','#fbbf24','u4x9','gg']]},
+  'HC+':{ha:'كيت أقوى',he:'Stronger Kit',da:'أقوى كيت في السيرفر ومعاه كل مميزات الرتب اللي تحتيه.',de:'Strongest kit + all lower perks.',pa:['كيت أقوى (Combo Sword)','64 Kill Tokens','هومات أكتر'],pe:['Combo Sword','64 Kill Tokens','More homes'],c:[['PLAYER','#a1a1aa','Alex','ready?'],['HC+','#ef4444','u4x9','gg']]}
+};
+const COMPARE=[
+  ['الأوامر الأساسية','Basic Commands',['red','dark','dark','dark','dark']],
+  ['دخول السيرفر والشات','Server & Chat',['red','dark','dark','dark','dark']],
+  ['اسم ملون','Colored Name',['-','red','dark','dark','dark']],
+  ['هومات إضافية','Extra Homes',['-','red','dark','dark','dark']],
+  ['دخول منطقة VIP','VIP Area',['-','red','dark','dark','dark']],
+  ['بريفكس مخصص','Custom Prefix',['-','-','red','dark','dark']],
+  ['أولوية في الدخول','Join Priority',['-','-','red','dark','dark']],
+  ['لقب مخصص','Custom Title',['-','-','-','red','dark']],
+  ['هومات أكتر','More Homes',['-','-','-','-','red']],
+  ['أولوية قصوى في الدخول','Top Priority',['-','-','-','-','red']],
+  ['الدروع','Armor',null,['Diamond Armor','Diamond Armor','Diamond Armor','Diamond Armor','Diamond Armor']],
+  ['السلاح','Weapon',null,['Diamond Sword','Diamond Sword','Diamond Sword','Netherite Sword','Combo Sword']],
+  ['Kill Tokens','Kill Tokens',null,['-','15','25','35','64']]
+];
+const FAQS=[
+  ['هتوصلني الرتبة إمتى؟','أوتوماتيك بعد ما الدفع يتأكد. ولو كنت أوفلاين بتستلم أول ما تدخل السيرفر.','When will I receive my rank?','Automatically after payment confirmation.'],
+  ['الرتبة بتدي أفضلية في القتال؟','أيوه. كل رتبة معاها كيت خاص بيها (دروع وتطويرات وسلاح و Kill Tokens).','Does it give a combat advantage?','Yes, each rank includes a custom kit and Kill Tokens.'],
+  ['لازم أسجل بالديسكورد؟','أيوه، وبعدها بتربط اسمك في ماينكرافت عشان الرتبة توصل للاعب الصح.','Do I need Discord login?','Yes, then link your Minecraft username.'],
+  ['لو غيرت اسمي في ماينكرافت؟','الرتبة بترتبط بهويتك في اللعبة (UUID مش بالاسم)، فبتفضل معاك.','What if I change my username?','Ranks are bound to your UUID so you keep them.']
+];
+const I18N={
+  ar:{nav_home:'الرئيسية',nav_ranks:'متجر الرتب',nav_account:'حسابك',topup_btn:'اشحن رصيد',discord_login:'ادخل بالديسكورد',link_mc:'اربط Minecraft',hero_subtitle:'الكل ضد الكل',hero_cta:'شوف الرتب',drag_rotate:'اسحب للدوران',widget_discord:'ديسكورد',widget_players:'قائمة اللاعبين',widget_chat:'الشات',ranks_title:'الرتب',how_title:'إزاي بتستلم رتبتك',step1_title:'سجل بالديسكورد',step1_desc:'ضغطة واحدة ومن غير باسورد تفتكره.',step1_ready:'اضغط لتسجيل الدخول',step2_title:'اربط ماينكرافت',step2_desc:'في شات اللعبة اكتب /link وبعدها الكود اللي ظاهر في الموقع.',step3_title:'ادفع واستلم',step3_desc:'الرتبة بتوصلك جوه اللعبة أول ما الدفع يتأكد.',step3_status:'● وصلت الرتبة: VIP',unlocks_title:'اللي بتفتحه',unlock_gives:'● اللي بتديهولك الرتبة',unlock_chat_look:'● شكلك في الشات',compare_title:'قارن بين الرتب',col_feature:'الميزة',free:'مجاني',faq_title:'أسئلة قبل ما تدفع',account_title:'حسابك',cta_pick:'اختار رتبتك.',cta_start:'ابدأ',footer_mojang:'مالوش علاقة بـ Mojang ولا Microsoft.'},
+  en:{nav_home:'Home',nav_ranks:'Rank Store',nav_account:'Account',topup_btn:'Top Up',discord_login:'Login with Discord',link_mc:'Link Minecraft',hero_subtitle:'Free For All',hero_cta:'View Ranks',drag_rotate:'Drag to rotate',widget_discord:'Discord',widget_players:'Players',widget_chat:'Chat',ranks_title:'Ranks',how_title:'How You Receive Your Rank',step1_title:'Login with Discord',step1_desc:'One click, no password needed.',step1_ready:'Click to log in',step2_title:'Link Minecraft',step2_desc:'Type /link followed by the code in game chat.',step3_title:'Pay & Receive',step3_desc:'Delivered in-game right after payment.',step3_status:'● Rank Delivered: VIP',unlocks_title:'What It Unlocks',unlock_gives:'● What this rank gives you',unlock_chat_look:'● Chat Preview',compare_title:'Compare Ranks',col_feature:'Feature',free:'Free',faq_title:'FAQ',account_title:'Your Account',cta_pick:'Pick your rank.',cta_start:'Start',footer_mojang:'Not affiliated with Mojang or Microsoft.'}
+};
+
+function renderRanks(){
+  const a=state.lang==='ar';
+  document.getElementById('rank-cards-grid').innerHTML=RANKS.map(r=>{
+    const cur=state.currentRank===r.id;
+    const bars=Array.from({length:5},(_,i)=>`<span class="w-4 h-1.5 ${i<r.level?'bg-red-600':'bg-zinc-700'}"></span>`).join('');
+    const perks=(a?r.pa:r.pe).map(p=>`<li class="flex items-center gap-2 text-xs text-zinc-200"><span class="w-1.5 h-1.5 bg-red-500"></span>${p}</li>`).join('');
+    return `<div class="rank-card rounded-md p-6 flex flex-col justify-between"><div>
+      <div class="flex justify-between mb-4"><div><div class="text-[11px] text-zinc-400 mb-1">${a?`المستوى ${r.level} من 5`:`Level ${r.level} of 5`}</div><div class="flex gap-1">${bars}</div></div><div class="text-2xl font-black">${r.price===0?(a?'مجاني':'Free'):'$'+r.price}</div></div>
+      <div class="font-pixel text-lg ${r.tc} mb-1">${r.id}</div><div class="text-xs text-zinc-400 mb-4">${a?r.sa:r.se}</div>
+      <div class="bg-[#0b0b0d] border border-white/10 rounded px-3 py-2 mb-4 font-mono text-xs dir-ltr text-left"><b style="color:${r.color}">[${r.id}]</b> ${r.chat.u}: <span class="text-zinc-400">${r.chat.m}</span></div>
+      <ul class="space-y-2 mb-4">${perks}</ul>
+      <div class="bg-[#111113] border ${r.ba} rounded p-3.5 space-y-1.5 mb-4 text-xs">
+        <div class="flex justify-between border-b border-white/10 pb-1.5 font-bold"><span>${a?'كيت الرتبة':'Rank Kit'}</span><span class="text-teal-400 font-pixel text-[9px]">DIAMOND</span></div>
+        <div><span class="text-zinc-500">${a?'الدروع':'Armor'}:</span> Diamond Armor (Prot IV · Unb III · Mending)</div>
+        <div><span class="text-zinc-500">${a?'السلاح':'Weapon'}:</span> ${r.w} (Sharp V · Fire II · Unb III)</div>
+        ${r.tok?`<div class="flex justify-between pt-1 border-t border-white/10"><span>Kill Tokens</span><b class="text-amber-400">${r.tok}</b></div>`:''}
+      </div></div>
+      <div><div class="flex justify-between text-xs text-zinc-400 mb-2"><span>${a?'إجمالي المميزات':'Total Features'}</span><b class="text-white">${r.tot}</b></div>
+      <button onclick="buyRank('${r.id}')" class="w-full py-2.5 rounded-sm font-extrabold text-sm ${cur?'mc-btn-disabled':'mc-btn'}">${cur?(a?'رتبتك الحالية':'Current'):(a?`اشتري ${r.id}`:`Buy ${r.id}`)}</button></div></div>`;
+  }).join('');
+}
+function renderCompare(){
+  const a=state.lang==='ar';
+  document.getElementById('compare-tbody').innerHTML=COMPARE.map(r=>{
+    const cells=r[2]?r[2].map(v=>v==='-'?'<td class="py-3 text-zinc-600">—</td>':`<td class="py-3 font-black ${v==='red'?'text-red-500':'text-zinc-300'}">✓</td>`).join(''):r[3].map(t=>`<td class="py-3 text-zinc-300 text-xs">${t}</td>`).join('');
+    return `<tr><td class="py-3 px-4 text-start font-bold">${a?r[0]:r[1]}</td>${cells}</tr>`;
+  }).join('');
+}
+function renderFaq(){
+  const a=state.lang==='ar';
+  document.getElementById('faq-list').innerHTML=FAQS.map(f=>`<div class="faq-item bg-[#161618] border border-white/10 rounded-md"><button onclick="this.closest('.faq-item').classList.toggle('open')" class="w-full px-5 py-4 flex justify-between text-start font-bold text-sm"><span>${a?f[0]:f[2]}</span><span class="faq-icon text-red-500 text-xl">+</span></button><div class="faq-answer"><div class="faq-answer-inner px-5 pb-4 text-xs text-zinc-400">${a?f[1]:f[3]}</div></div></div>`).join('');
+}
+function renderAccount(){
+  const a=state.lang==='ar',el=document.getElementById('account-card');
+  if(!state.discordUser){el.innerHTML=`<p class="text-zinc-400 font-bold">${a?'لسه مسجلتش دخول.':'Not logged in yet.'}</p><button onclick="openModal('discord')" class="mc-btn px-6 py-2.5 rounded-sm font-bold text-sm">${a?'ادخل بالديسكورد':'Login with Discord'}</button>`;return;}
+  el.innerHTML=`<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-start text-xs"><div class="bg-[#111113] p-3 rounded border border-white/10"><div class="text-zinc-400">Discord</div><b>${state.discordUser}</b></div><div class="bg-[#111113] p-3 rounded border border-white/10"><div class="text-zinc-400">Minecraft</div><b class="text-emerald-400">${state.mcUser}</b></div><div class="bg-[#111113] p-3 rounded border border-white/10"><div class="text-zinc-400">${a?'الرتبة':'Rank'}</div><b class="font-pixel">${state.currentRank}</b></div><div class="bg-[#111113] p-3 rounded border border-white/10"><div class="text-zinc-400">${a?'الرصيد':'Balance'}</div><b>$${state.balance.toFixed(2)}</b></div></div>`;
+}
+function selectUnlockRank(id){
+  state.unlockRank=id;const u=UNLOCKS[id],a=state.lang==='ar',idx=RANKS.findIndex(x=>x.id===id);
+  document.getElementById('unlock-progress-line').style.width=`${(idx/4)*85}%`;
+  document.querySelectorAll('[data-unlock-btn]').forEach(b=>b.querySelector('.unlock-node').classList.toggle('active',b.dataset.unlockBtn===id));
+  document.getElementById('unlock-badge').textContent=id;
+  document.getElementById('unlock-headline').textContent=a?u.ha:u.he;
+  document.getElementById('unlock-desc').textContent=a?u.da:u.de;
+  document.getElementById('unlock-perks-list').innerHTML=(a?u.pa:u.pe).map(p=>`<li>✓ ${p}</li>`).join('');
+  document.getElementById('unlock-chat-preview').innerHTML=u.c.map(c=>`<div class="bg-black/50 px-3 py-2 rounded"><b style="color:${c[1]}">[${c[0]}] ${c[2]}:</b> ${c[3]}</div>`).join('');
+}
+function selectHeroRank(id){
+  const r=RANKS.find(x=>x.id===id);
+  document.getElementById('hero-tag-rank').textContent=`[${id}]`;
+  document.getElementById('hero-tag-rank').style.color=r.color;
+  document.querySelectorAll('[data-hero-rank]').forEach(b=>b.classList.toggle('active',b.dataset.heroRank===id));
+  if(window.updateSkinAura)window.updateSkinAura(r.color);
+}
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.add('hidden'),3000);}
+function buyRank(id){
+  const a=state.lang==='ar';if(state.currentRank===id)return;
+  if(!state.discordUser){showToast(a?'سجل دخولك بالديسكورد الأول من الزرار اللي فوق.':'Log in with Discord first.');return;}
+  const r=RANKS.find(x=>x.id===id);
+  if(state.balance<r.price){showToast(a?`رصيدك غير كافي. اشحن $${r.price} الأول.`:'Insufficient balance.');openModal('topup');return;}
+  state.balance-=r.price;state.currentRank=id;document.getElementById('nav-balance').textContent=`$${state.balance.toFixed(2)}`;
+  selectHeroRank(id);renderRanks();renderAccount();showToast(a?`مبروك! وصلتلك رتبة ${id}`:`Delivered ${id}`);
+}
+function openModal(t){
+  const m=document.getElementById('app-modal'),ti=document.getElementById('modal-title'),b=document.getElementById('modal-body'),a=state.lang==='ar';
+  if(t==='topup'){ti.textContent=a?'شحن رصيد':'Top Up';b.innerHTML=[5,10,25,50].map(x=>`<button onclick="state.balance+=${x};document.getElementById('nav-balance').textContent='$'+state.balance.toFixed(2);renderAccount();closeModal()" class="px-4 py-2 bg-zinc-800 rounded font-bold m-1">$${x}</button>`).join('');}
+  if(t==='discord'){ti.textContent='Discord';b.innerHTML=`<input id="in-d" value="u4x9" class="w-full p-2 bg-zinc-900 border border-white/15 rounded"/><button onclick="state.discordUser=document.getElementById('in-d').value||'u4x9';document.getElementById('nav-discord-label').textContent=state.discordUser;document.getElementById('step1-user').textContent=state.discordUser;renderAccount();closeModal()" class="w-full py-2 bg-[#5865F2] rounded font-bold">${a?'دخول':'Login'}</button>`;}
+  if(t==='minecraft'){ti.textContent='Minecraft';b.innerHTML=`<div class="p-2 bg-zinc-900 font-mono text-amber-400 dir-ltr">/link ${state.linkCode}</div><input id="in-m" value="${state.mcUser}" class="w-full p-2 bg-zinc-900 border border-white/15 rounded"/><button onclick="state.mcUser=document.getElementById('in-m').value||'Z3TAR_De';document.getElementById('hero-tag-name').textContent=state.mcUser;renderAccount();closeModal()" class="w-full py-2 bg-emerald-600 rounded font-bold">${a?'ربط':'Link'}</button>`;}
+  m.classList.remove('hidden');m.classList.add('flex');
+}
+function closeModal(){const m=document.getElementById('app-modal');m.classList.add('hidden');m.classList.remove('flex');}
+function initSkin(){
+  const c=document.getElementById('mc-skin-canvas'),w=document.getElementById('skin-canvas-wrap');if(!window.THREE||!c)return;
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,w.clientWidth/w.clientHeight,.1,100);cam.position.set(0,.05,5.1);
+  const ren=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true});ren.setSize(w.clientWidth,w.clientHeight);
+  sc.add(new THREE.AmbientLight(0xffffff,.85));const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(3,5,4);sc.add(dl);
+  const p=new THREE.Group(),box=(x,y,z,col)=>new THREE.Mesh(new THREE.BoxGeometry(x,y,z),new THREE.MeshLambertMaterial({color:col}));
+  const sw=(x,y,z,face)=>{const g=new THREE.Group();g.add(box(x,y,z,0xb88b58));g.add(box(x*.78,y*.84,z+.015,0xf3dec0));g.add(box(x+.018,y*.96,z*.42,0x3ba635));const t=box(x+.02,y*.92,z*.24,0xd93829);t.position.z=z*.06;g.add(t);const ch=box(x+.022,y*.9,z*.16,0xf5c827);ch.position.z=-z*.08;g.add(ch);if(face){const e1=box(x*.14,y*.11,.03,0x262626);e1.position.set(-x*.17,y*.04,z/2+.012);g.add(e1);const e2=box(x*.14,y*.11,.03,0x262626);e2.position.set(x*.17,y*.04,z/2+.012);g.add(e2);const mo=box(x*.24,y*.035,.03,0x5c4734);mo.position.set(0,-y*.07,z/2+.012);g.add(mo);}return g;};
+  const hd=sw(.72,.72,.72,true);hd.position.y=1.05;p.add(hd);
+  const bd=sw(.72,1,.38,false);bd.position.y=.18;p.add(bd);
+  const la=sw(.32,.96,.34,false);la.position.set(-.54,.18,0);p.add(la);
+  const ra=sw(.32,.96,.34,false);ra.position.set(.54,.18,0);p.add(ra);
+  const ll=sw(.34,.96,.36,false);ll.position.set(-.18,-.8,0);p.add(ll);
+  const rl=sw(.34,.96,.36,false);rl.position.set(.18,-.8,0);p.add(rl);
+  const am=new THREE.MeshBasicMaterial({color:0xa1a1aa,side:THREE.DoubleSide,transparent:true,opacity:.45}),au=new THREE.Mesh(new THREE.RingGeometry(.65,.78,32),am);au.rotation.x=Math.PI/2;au.position.y=-1.32;p.add(au);
+  window.updateSkinAura=col=>am.color.set(col);sc.add(p);
+  let drag=false,px=0;c.addEventListener('pointerdown',e=>{drag=true;px=e.clientX});window.addEventListener('pointerup',()=>drag=false);window.addEventListener('pointermove',e=>{if(drag){p.rotation.y+=(e.clientX-px)*.012;px=e.clientX}});
+  let t=0;(function anim(){requestAnimationFrame(anim);t+=.025;if(!drag)p.rotation.y+=.004;la.rotation.x=Math.sin(t)*.08;ra.rotation.x=-Math.sin(t)*.08;ren.render(sc,cam);})();
+}
+document.getElementById('btn-topup').onclick=()=>openModal('topup');
+document.getElementById('btn-discord-nav').onclick=()=>openModal('discord');
+document.getElementById('btn-link-mc').onclick=()=>openModal('minecraft');
+document.getElementById('btn-lang-toggle').onclick=()=>{state.lang=state.lang==='ar'?'en':'ar';document.documentElement.dir=state.lang==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i18n]').forEach(e=>{if(I18N[state.lang][e.dataset.i18n])e.textContent=I18N[state.lang][e.dataset.i18n]});renderRanks();selectUnlockRank(state.unlockRank);renderCompare();renderFaq();renderAccount();};
+window.onload=()=>{renderRanks();selectUnlockRank('PLAYER');renderCompare();renderFaq();renderAccount();initSkin();};
+</script>
+</body>
+</html>
